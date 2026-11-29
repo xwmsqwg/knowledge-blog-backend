@@ -56,7 +56,7 @@ IOTBackend/
 │       └── application.example.yaml   # 数据源、JWT、日志等配置模板
 ├── src/test/java/                     # 自动化测试
 ├── database/                          # 建表 SQL 与 ER 图
-├── DockerCompose/                     # Dockerfile 与 Compose 部署配置
+├── deploy/                            # Dockerfile 与 Compose 部署配置
 ├── docs/                              # 项目架构图
 ├── pom.xml                            # Maven 依赖、构建与覆盖率检查配置
 └── AI_USAGE.md                        # AI 使用说明
@@ -81,7 +81,7 @@ cd knowledge-blog-backend
 
 ```powershell
 .\mvnw.cmd -q -DskipTests package
-Copy-Item .\target\backend-0.0.1-SNAPSHOT.jar .\DockerCompose\knowledge_blog.jar
+Copy-Item .\target\backend-0.0.1-SNAPSHOT.jar .\deploy\knowledge_blog.jar
 ```
 
 Dockerfile 使用 Java 21 JRE 镜像运行这个 JAR；Windows 上的 JDK 21 仅用于 Maven 打包。
@@ -95,7 +95,7 @@ sudo mkdir -p /usr/local/app/knowledge-blog
 sudo mkdir -p /usr/local/app/mysql/{conf,data,init}
 ```
 
-1. 使用 Xftp 将 `DockerCompose` 目录中的`Dockerfile`、`docker-compose.yml` 、`knowledge_blog.jar`上传到 `/usr/local/app/knowledge-blog/`。
+1. 使用 Xftp 将 `deploy` 目录中的 `Dockerfile`、`docker-compose.yml` 和 `knowledge_blog.jar` 上传到 `/usr/local/app/knowledge-blog/`。
 2. 将仓库的 `database/schema.sql` 上传到 `/usr/local/app/mysql/init/schema.sql`。
 
 ### 4. 配置 `.env`
