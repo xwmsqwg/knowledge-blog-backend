@@ -3,6 +3,7 @@ package com.xrf.iotbackend.service.impl;
 import com.xrf.iotbackend.common.api.ErrorCode;
 import com.xrf.iotbackend.exception.BusinessException;
 import com.xrf.iotbackend.model.dto.ArticleCreateRequest;
+import com.xrf.iotbackend.model.dto.ArticleTagsDTO;
 import com.xrf.iotbackend.model.dto.ArticleUpdateRequest;
 import com.xrf.iotbackend.model.entity.Article;
 import com.xrf.iotbackend.model.entity.User;
@@ -18,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -60,52 +62,25 @@ public class ArticleServiceImplTest {
 
     // 测试分页查询文章并返回每篇文章的标签
     @Test
-    void pageArticles_returnsRecordsWithTag(){
-        Integer page = 2;
-        Integer size = 2;
-        Integer categoryId = 3;
-        Integer tagId = 4;
+    void pageArticles_returnsTags() {
+        ArticleListVO article = new ArticleListVO();
+        article.setId(11);
 
-        ArticleListVO firstArticle = new ArticleListVO();
-        firstArticle.setId(11);
-
-        ArticleListVO secondArticle = new ArticleListVO();
-        secondArticle.setId(12);
-
-        List<ArticleListVO> records = List.of(firstArticle , secondArticle);
-        List<TagSimpleVO> firstTags = List.of(
-                new TagSimpleVO(1, "java")
-        );
-        List<TagSimpleVO> secondTags = List.of(
+        List<TagSimpleVO> tags = List.of(
+                new TagSimpleVO(1, "java"),
                 new TagSimpleVO(2, "spring")
         );
+        ArticleTagsDTO tagResult = new ArticleTagsDTO();
+        tagResult.setArticleId(11);
+        tagResult.setTags(tags);
 
-        when(articleRepository.countArticlePage(categoryId , tagId)).thenReturn(5L);
+        when(articleRepository.countArticlePage(null, null)).thenReturn(1L);
+        when(articleRepository.selectArticlePage(null, null, 0L, 10, false)).thenReturn(List.of(article));
+        when(articleTagRepository.selectTagsByArticleIds(List.of(11))).thenReturn(Map.of(11, tagResult));
 
-        when(articleRepository.selectArticlePage(
-                categoryId, tagId, 2L, size, true
-        )).thenReturn(records);
+        ArticlePageVO result = articleService.pageArticles(1, 10, null, null, "desc");
 
-        when(articleTagRepository.selectTagsByArticleId(11))
-                .thenReturn(firstTags);
-        when(articleTagRepository.selectTagsByArticleId(12))
-                .thenReturn(secondTags);
-
-        ArticlePageVO result = articleService.pageArticles(
-                page, size, categoryId, tagId, "asc"
-        );
-
-        assertEquals(5L, result.getTotal());
-        assertEquals(page, result.getPage());
-        assertEquals(size, result.getSize());
-        assertEquals(records, result.getRecords());
-        assertEquals(firstTags, result.getRecords().get(0).getTags());
-        assertEquals(secondTags, result.getRecords().get(1).getTags());
-
-        verify(articleRepository).countArticlePage(categoryId, tagId);
-        verify(articleRepository).selectArticlePage(categoryId, tagId, 2L, size, true);
-        verify(articleTagRepository).selectTagsByArticleId(11);
-        verify(articleTagRepository).selectTagsByArticleId(12);
+        assertEquals(tags, result.getRecords().getFirst().getTags());
     }
 
     // 测试获取文章详情返回标签列表

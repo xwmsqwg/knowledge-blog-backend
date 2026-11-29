@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.xrf.iotbackend.common.api.ErrorCode;
 import com.xrf.iotbackend.exception.BusinessException;
 import com.xrf.iotbackend.model.dto.ArticleCreateRequest;
+import com.xrf.iotbackend.model.dto.ArticleTagsDTO;
 import com.xrf.iotbackend.model.dto.ArticleUpdateRequest;
 import com.xrf.iotbackend.model.entity.*;
 import com.xrf.iotbackend.model.vo.*;
@@ -82,7 +83,7 @@ public class ArticleServiceImpl implements ArticleService {
                         category.getName()
                 ),
                 tags,
-                List.of(),
+                List.of(), // 由于新文章没有评论，为了统一返回值，这里初始化一个空列表
                 article.getCreateTime(),
                 article.getUpdateTime()
         );
@@ -91,13 +92,37 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public ArticlePageVO pageArticles(Integer page, Integer size, Integer categoryId, Integer tagId, String sort) {
         boolean isAsc = "asc".equalsIgnoreCase(sort);
-        long nextData = (long)(page - 1) * size;
-        long total = articleRepository.countArticlePage(categoryId, tagId);
-        List<ArticleListVO> records = articleRepository.selectArticlePage(categoryId , tagId , nextData , size , isAsc);
-        for(ArticleListVO record : records){
-            record.setTags(articleTagRepository.selectTagsByArticleId(record.getId()));
+        if (!isAsc && !"desc".equalsIgnoreCase(sort)) {
+            throw new BusinessException(ErrorCode.VALIDATION_ERROR, "排序只支持 asc 或 desc");
         }
-        return new ArticlePageVO(records , total , page, size);
+
+        // 计算偏移量
+        long offset = (page - 1L) * size;
+        // 统计查询出的文章数
+        long total = articleRepository.countArticlePage(categoryId, tagId);
+        // 查询出当前页的返回结果
+        List<ArticleListVO> records = articleRepository.selectArticlePage(categoryId, tagId, offset, size, isAsc);
+
+        if (records.isEmpty()) {
+            return new ArticlePageVO(records, total, page, size);
+        }
+
+        // 提取所有文章的id
+        List<Integer> articleIds = records.stream().map(ArticleListVO::getId).toList();
+
+        // 一次性查询所有文章与标签的关系，避免后续循环反复查询
+        Map<Integer, ArticleTagsDTO> tagsByArticleId = articleTagRepository.selectTagsByArticleIds(articleIds);
+
+        for (ArticleListVO article : records) {
+            ArticleTagsDTO tagsResult = tagsByArticleId.get(article.getId());
+
+            if (tagsResult == null) {
+                article.setTags(List.of());
+            } else {
+                article.setTags(tagsResult.getTags());
+            }
+        }
+        return new ArticlePageVO(records, total, page, size);
     }
 
     @Override
@@ -201,27 +226,34 @@ public class ArticleServiceImpl implements ArticleService {
         return tags;
     }
 
-    private String normalizeCoverUrl(String resCoverUrl){
-        if(resCoverUrl == null){
+    private String normalizeCoverUrl(String resCoverUrl) {
+        if (resCoverUrl == null) {
             return null;
         }
+
         String coverUrl = resCoverUrl.trim();
+        URI uri;
+
+        // 解析封面地址
         try {
-            URI uri = URI.create(coverUrl);
-            if (!("http".equalsIgnoreCase(uri.getScheme())
-                    || "https".equalsIgnoreCase(uri.getScheme()))
-                    || uri.getHost() == null) {
-                throw new BusinessException(
-                        ErrorCode.VALIDATION_ERROR,
-                        "封面地址必须是有效的 http 或 https URL"
-                );
-            }
+            uri = URI.create(coverUrl);
         } catch (Exception exception) {
             throw new BusinessException(
                     ErrorCode.VALIDATION_ERROR,
                     "封面地址格式错误"
             );
         }
+
+        // 校验协议和主机名
+        if (!("http".equalsIgnoreCase(uri.getScheme())
+                || "https".equalsIgnoreCase(uri.getScheme()))
+                || uri.getHost() == null) {
+            throw new BusinessException(
+                    ErrorCode.VALIDATION_ERROR,
+                    "封面地址必须是有效的 http 或 https URL"
+            );
+        }
+
         return coverUrl;
     }
 

@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.xrf.iotbackend.repository.ArticleRepository">
 
-<!--    文章分页查询-->
+    <!-- 文章列表结果映射，包含作者、分类和评论数 -->
     <resultMap id="articleListItem" type="com.xrf.iotbackend.model.vo.ArticleListVO">
         <id property="id" column="article_id"/>
         <result property="title" column="article_title"/>
@@ -23,7 +23,7 @@
         </association>
     </resultMap>
 
-<!--    文章详情查询-->
+    <!-- 文章详情结果映射，将多行评论合并到同一篇文章的 comments 列表 -->
     <resultMap id="articleDetail" type="com.xrf.iotbackend.model.vo.ArticleVO">
         <id property="id" column="article_id"/>
         <result property="title" column="article_title"/>
@@ -54,8 +54,9 @@
         </collection>
     </resultMap>
 
+    <!-- 统计符合分类和标签筛选条件的未删除文章，筛选条件与列表查询保持一致 -->
     <select id="countArticlePage" resultType="long">
-        select count(*) from articles a join users u on a.author_id = u.id join categories c on a.category_id = c.id
+        select count(*) from articles a
         <if test="tagId != null">
             join article_tags at on a.id = at.article_id
         </if>
@@ -70,6 +71,7 @@
         </where>
     </select>
 
+    <!-- 分页查询文章基本信息和评论数，标签列表在分页后批量回填 -->
     <select id="selectArticlePage" resultMap="articleListItem">
         select
         a.id as article_id ,
@@ -83,9 +85,9 @@
         (select count(*) from comments where comments.article_id = a.id and comments.status = 0) as article_comment_count
         from articles a
         join users u on u.id = a.author_id
-        join categories c on a.category_id = c.id
+        join categories c on c.id = a.category_id
         <if test="tagId != null">
-            join article_tags at on a.id = at.article_id
+            join article_tags at on at.article_id = a.id
         </if>
         <where>
             <if test="categoryId != null">
@@ -96,19 +98,16 @@
             </if>
             and a.is_deleted = 0
         </where>
-        order by a.create_time
+        <!-- 创建时间相同时按文章 ID 排序，保证分页顺序确定 -->
+        order by
         <choose>
-            <when test="isAsc">asc</when>
-            <otherwise>desc</otherwise>
+            <when test="isAsc">a.create_time asc, a.id asc</when>
+            <otherwise>a.create_time desc, a.id desc</otherwise>
         </choose>
-        , a.id
-        <choose>
-            <when test="isAsc">asc</when>
-            <otherwise>desc</otherwise>
-        </choose>
-        limit #{nextData}, #{size}
+        limit #{offset}, #{size}
     </select>
 
+    <!-- 左连接保留没有可见评论的文章，评论状态条件放在连接条件中 -->
     <select id="selectByArticleId" resultMap="articleDetail">
         select
         a.id as article_id ,
@@ -125,22 +124,18 @@
         com.article_id as comment_article_id ,
         com.content as comment_content ,
         com.author_id as comment_author_id ,
-        com_u.username as comment_author_username,
+        comment_author.username as comment_author_username,
         com.create_time as comment_create_time
         from articles a
         join users u on u.id = a.author_id
-        join categories c on a.category_id = c.id
+        join categories c on c.id = a.category_id
         left join comments com on a.id = com.article_id and com.status = 0
-        left join users com_u on com_u.id = com.author_id
-        <where>
-            <if test="articleId != null">
-                and a.id = #{articleId}
-            </if>
-            and a.is_deleted = 0
-        </where>
+        left join users comment_author on comment_author.id = com.author_id
+        where a.id = #{articleId} and a.is_deleted = 0
         order by com.create_time
     </select>
 
+    <!-- 更新未删除文章的标题、正文和分类，标签关联由业务层在同一事务内维护 -->
     <update id="updateArticle">
         update articles a
         <set>
