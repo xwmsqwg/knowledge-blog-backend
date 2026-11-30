@@ -44,7 +44,7 @@ public class CommentServiceImplTest {
 
         commentService.deleteComment(10,5);
 
-        verify(commentRepository).deleteById(10);
+        verify(commentRepository , times(1)).deleteById(10);
     }
 
     // 测试文章作者可以删除自己文章下的评论
@@ -64,7 +64,7 @@ public class CommentServiceImplTest {
 
         commentService.deleteComment(10,9);
 
-        verify(commentRepository).deleteById(10);
+        verify(commentRepository , times(1)).deleteById(10);
     }
 
     // 测试既非文章作者也非评论作者不可删除评论

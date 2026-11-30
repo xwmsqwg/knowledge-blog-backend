@@ -5,12 +5,32 @@
 
 <mapper namespace="com.xrf.iotbackend.repository.ArticleTagRepository">
 
+    <!-- 按文章 ID 将多行标签合并到同一个 DTO，供 Mapper 按文章 ID 返回 Map -->
+    <resultMap id="articleTags" type="com.xrf.iotbackend.model.dto.ArticleTagsDTO">
+        <id property="articleId" column="article_id"/>
+        <collection property="tags" ofType="com.xrf.iotbackend.model.vo.TagSimpleVO">
+            <id property="id" column="tag_id"/>
+            <result property="name" column="tag_name"/>
+        </collection>
+    </resultMap>
+
+    <!-- 文章详情只查一篇，直接返回按标签 ID 排序的列表 -->
     <select id="selectTagsByArticleId" resultType="com.xrf.iotbackend.model.vo.TagSimpleVO">
         select t.id, t.name
-        from article_tags at
-                 join tags t on t.id = at.tag_id
+        from article_tags at join tags t on t.id = at.tag_id
         where at.article_id = #{articleId}
         order by t.id
+    </select>
+
+    <!-- 一次查齐当前页文章的全部标签，调用方在空页时跳过此查询 -->
+    <select id="selectTagsByArticleIds" resultMap="articleTags">
+        select at.article_id, t.id as tag_id, t.name as tag_name
+        from article_tags at join tags t on t.id = at.tag_id
+        where at.article_id in
+        <foreach collection="articleIds" item="articleId" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+        order by at.article_id, t.id
     </select>
 
 </mapper>

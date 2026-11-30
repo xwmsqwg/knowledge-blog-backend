@@ -17,7 +17,7 @@ public interface ArticleRepository extends BaseMapper<Article> {
 
     List<ArticleListVO> selectArticlePage(@Param("categoryId") Integer categoryId,
                                           @Param("tagId") Integer tagId,
-                                          @Param("nextData") long nextData,
+                                          @Param("offset") long offset,
                                           @Param("size") Integer size,
                                           @Param("isAsc") boolean isAsc);
 

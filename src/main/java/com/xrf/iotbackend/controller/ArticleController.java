@@ -16,14 +16,13 @@ import jakarta.validation.constraints.Min;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @Tag(name = "文章", description = "文章创建、分页查询、详情、更新与删除")
 @SecurityRequirement(name = "bearerAuth")
 @RestController
-@RequestMapping(value = "/api/v1/articles", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/api/v1/articles")
 public class ArticleController {
 
     @Autowired
@@ -44,12 +43,13 @@ public class ArticleController {
     @Operation(summary = "分页查询文章")
     @GetMapping
     public Result<ArticlePageVO> pageAll(
-            @Parameter(description = "页码，从 1 开始")
+            @Parameter(description = "页码，从 1 开始，默认为1")
             @RequestParam(defaultValue = "1") @Min(1) Integer page,
-            @Parameter(description = "每页数量，1-100")
+            @Parameter(description = "每页数量，1-100，默认为10")
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) Integer size,
             @RequestParam(required = false) @Min(1) Integer category,
             @RequestParam(required = false) @Min(1) Integer tag,
+            @Parameter(description = "按创建时间排序，支持 asc 和 desc，默认 desc")
             @RequestParam(defaultValue = "desc") String sort
     ){
         ArticlePageVO articlePageVO = articleService.pageArticles(page , size , category , tag , sort);
