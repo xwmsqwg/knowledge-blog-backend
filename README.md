@@ -64,91 +64,103 @@ IOTBackend/
 
 ## 3. 环境要求
 
-- Windows 开发机：JDK 21、Git
-- Linux 服务器：Docker Engine、Docker Compose、OpenSSL
-- MySQL 8.0+ 由 Compose 容器提供。
+- Linux 主机安装 JDK 21、Git、Docker Engine、Docker Compose 插件、OpenSSL、curl 和 Nano，并具备 `sudo` 权限。
+- 首次打包和构建镜像时，需要访问 Maven 仓库和容器镜像仓库。MySQL 8.0+ 由 Compose 容器提供。
 
-## 4. Docker Compose 部署
+## 4. Linux 部署
 
-### 1. 克隆仓库并切换到项目目录(win)
+以下首次部署步骤均在同一台 Linux 主机上执行。
+
+### 1. 创建目录并克隆源码
+
+源码放在 `/usr/local/app/knowledge-blog-backend`。应用部署目录为 `/usr/local/app/knowledge-blog`，MySQL 文件放在 `/usr/local/app/mysql`。
 
 ```bash
-git clone https://github.com/xwmsqwg/knowledge-blog-backend.git
-cd knowledge-blog-backend
+sudo mkdir -p /usr/local/app
+sudo install -d -o "$(id -u)" -g "$(id -g)" /usr/local/app/knowledge-blog-backend
+git clone --branch main https://github.com/xwmsqwg/knowledge-blog-backend.git /usr/local/app/knowledge-blog-backend
+cd /usr/local/app/knowledge-blog-backend
 ```
+
+首次克隆时，源码目录应为空。已有同名源码目录时，可以选用另一个空目录，并在该目录内执行打包和文件复制。
 
 ### 2. 打包应用
 
-```powershell
-.\mvnw.cmd -q -DskipTests package
-Copy-Item .\target\backend-0.0.1-SNAPSHOT.jar .\deploy\knowledge_blog.jar
+```bash
+sh ./mvnw -q -DskipTests package
 ```
 
-Dockerfile 使用 Java 21 JRE 镜像运行这个 JAR；Windows 上的 JDK 21 仅用于 Maven 打包。
+打包生成 `target/backend-0.0.1-SNAPSHOT.jar`，应用容器使用 Java 21 JRE 运行该 JAR。
 
-### 3. 使用 Xftp 上传部署文件
+### 3. 准备部署文件
 
-先在 Linux 服务器创建目录：
+在仓库根目录执行以下命令，将构建产物和部署文件复制到本机部署目录。
 
 ```bash
 sudo mkdir -p /usr/local/app/knowledge-blog
-sudo mkdir -p /usr/local/app/mysql/{conf,data,init}
+sudo mkdir -p /usr/local/app/mysql/conf /usr/local/app/mysql/data /usr/local/app/mysql/init
+sudo install -m 0644 deploy/Dockerfile deploy/docker-compose.yml /usr/local/app/knowledge-blog/
+sudo install -m 0644 target/backend-0.0.1-SNAPSHOT.jar /usr/local/app/knowledge-blog/knowledge_blog.jar
+sudo install -m 0644 database/schema.sql /usr/local/app/mysql/init/schema.sql
 ```
 
-1. 使用 Xftp 将 `deploy` 目录中的 `Dockerfile`、`docker-compose.yml` 和 `knowledge_blog.jar` 上传到 `/usr/local/app/knowledge-blog/`。
-2. 将仓库的 `database/schema.sql` 上传到 `/usr/local/app/mysql/init/schema.sql`。
+MySQL 在数据目录为空、首次初始化时执行 `schema.sql`。
 
 ### 4. 配置 `.env`
 
-1. 生成密码和密钥(默认为随机生成，也可以自定义)
+复用已有部署时，沿用原 `.env` 和数据库目录。
+
 ```bash
 openssl rand -hex 24
 openssl rand -hex 32
-```
 
-2. 切换目录，写入环境变量
-```bash
 cd /usr/local/app/knowledge-blog
-nano .env
+sudo touch .env
+sudo chmod 600 .env
+sudo nano .env
 ```
 
-3. 在.env设置密钥与密码
-- *建议*：把第 1 步第一条命令的输出填到 DB_PASSWORD= 后，第二条输出填到 JWT_SECRET= 后
-```bash
-DB_PASSWORD=密码
-JWT_SECRET=密钥
+将第一条 `openssl` 命令的输出填作 `DB_PASSWORD`，第二条填作 `JWT_SECRET`。
+
+```dotenv
+DB_PASSWORD=<第一条命令的输出>
+JWT_SECRET=<第二条命令的输出>
 ```
 
 在 Nano 里按 `Ctrl+O` 保存，按 `Enter` 确认文件名，再按 `Ctrl+X` 退出。
 
-- `DB_PASSWORD` 同时用于 MySQL 和应用连接数据库。已有数据库则沿用原密码；更换 `.env` 中的值不会自动修改已有 MySQL 数据目录中的密码。
-- 配置模板见 [application.example.yaml](src/main/resources/application.example.yaml)。Compose 通过 `SPRING_CONFIG_LOCATION` 显式加载 JAR 中的模板，并用 `SPRING_DATASOURCE_URL` 覆盖数据库地址；`mysql:3306` 指向同一 Compose 网络中的 MySQL 服务。
+- `DB_PASSWORD` 同时用于 MySQL 初始化和应用连接。
+- Compose 通过 `SPRING_CONFIG_LOCATION` 加载 JAR 内的配置模板，再通过 `SPRING_DATASOURCE_URL` 指向容器网络中的 `mysql:3306`。 [application.example.yaml](src/main/resources/application.example.yaml)
 
 ### 5. 启动
 
+首次启动前，确认宿主机的 3306 和 8080 端口可用。
+
 ```bash
 cd /usr/local/app/knowledge-blog
-docker compose up --build -d
-docker compose ps
+sudo docker compose up --build -d
+sudo docker compose ps
 ```
 
 应用和 MySQL 容器应处于 `Up` 状态。
-复用原部署机器时，先确认旧容器没有占用 3306 和 8080 端口，保留数据库挂载目录。
 
 ### 6. 验证
 
+首次初始化 MySQL 可能需要等待。先确认日志中出现 `ready for connections` 和 `Started IotBackendApplication`，再执行健康检查。
+
 ```bash
-docker logs knowledge-blog-mysql --tail=50
-docker logs knowledge-blog-server --tail=50
+sudo docker logs --tail=50 knowledge-blog-mysql
+sudo docker logs --tail=50 knowledge-blog-server
 curl -i http://localhost:8080/health
 ```
 
-应看到 MySQL 的 `ready for connections`、应用的 `Started IotBackendApplication`，健康检查返回 `200` 且状态为 `UP`。
+健康检查应返回 `200` 且状态为 `UP`。
 
 ### 7. 停止
 
 ```bash
-docker compose down
+cd /usr/local/app/knowledge-blog
+sudo docker compose stop
 ```
 
 
@@ -160,10 +172,10 @@ docker compose down
 
 ## 6. 测试与覆盖率
 
-在项目根目录执行：
+在 Linux 上的项目根目录执行以下命令。
 
-```powershell
-.\mvnw.cmd verify
+```bash
+sh ./mvnw verify
 ```
 
 该命令运行自动化测试、生成 JaCoCo 覆盖率报告，并检查项目整体行覆盖率是否达到 40%；测试失败或覆盖率低于门槛时，构建失败。
