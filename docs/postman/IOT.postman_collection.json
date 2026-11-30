@@ -1,0 +1,897 @@
+{
+  "info": {
+    "_postman_id": "85909e9c-af03-4ac0-bf72-139633c00423",
+    "name": "IOT",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58377439",
+    "_collection_link": "https://go.postman.co/collection/58377439-85909e9c-af03-4ac0-bf72-139633c00423?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "认证",
+      "item": [
+        {
+          "name": "注册",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"003\",\r\n  \"password\": \"123456\",\r\n  \"email\": \"18140181590@163.com\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/auth/register",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "登录",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\": \"001\",\r\n    \"password\": \"123456\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/auth/login",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "查询用户",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_04rd}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/users/me",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "分类",
+      "item": [
+        {
+          "name": "查询分类",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_04rd}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/categories",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "创建分类",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_04rd}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"前端开发\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/categories",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "删除分类",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_04rd}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/categories/5",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "5"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "标签",
+      "item": [
+        {
+          "name": "查询所有标签",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_04rd}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/tags",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "tags"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "文章",
+      "item": [
+        {
+          "name": "创建文章",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1cxo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"Spring Boot 入门\",\r\n  \"content\": \"这是文章正文\",\r\n  \"coverUrl\": \"https://example.com/cover.jpg\",\r\n  \"categoryId\": 1,\r\n  \"tags\": [\r\n    \"Java\",\r\n    \"Spring\"\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/articles",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "articles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "分页查询文章",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1cxo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/articles?page=1&size=10&sort=asc&tag=2",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "articles"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sort",
+                  "value": "asc"
+                },
+                {
+                  "key": "tag",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "查询文章详情",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1cxo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/articles/4",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "4"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "更新文章",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1cxo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"更新标题\",\r\n  \"content\": \"更新正文\",\r\n  \"categoryId\": 1,\r\n  \"tags\": [\r\n    \"更新标签1\",\r\n    \"更新标签2\"\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/articles/4",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "4"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "删除文章",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1cxo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/articles/7",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "7"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "评论",
+      "item": [
+        {
+          "name": "创建评论",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_15qt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"articleId\": 9,\r\n  \"content\": \"测试评论\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/comments",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "删除评论",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_15qt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/comments/7",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "comments",
+                "7"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "检查",
+      "item": [
+        {
+          "name": "健康",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_15qt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/health",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "版本",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_15qt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/info",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "info"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "请求失败",
+      "item": [
+        {
+          "name": "评论正文为空",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_15qt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"articleId\": 9,\r\n  \"content\": \" \"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/comments",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "JSON格式错误",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_15qt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"articleId\": 9,\r\n  \"content\": \" 1 \"\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/comments",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "未登录",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/articles/4",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "4"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "越权操作",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_15qt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/comments/8",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "comments",
+                "8"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1cxo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/articles/15",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "15"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "请求方法错误",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_1cxo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://192.168.173.101:8080/api/v1/articles/15",
+              "protocol": "http",
+              "host": [
+                "192",
+                "168",
+                "173",
+                "101"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "v1",
+                "articles",
+                "15"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_04rd",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_1cxo",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_15qt",
+      "secret": true
+    }
+  ]
+}

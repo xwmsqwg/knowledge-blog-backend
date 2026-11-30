@@ -57,7 +57,7 @@ IOTBackend/
 ├── src/test/java/                     # 自动化测试
 ├── database/                          # 建表 SQL 与 ER 图
 ├── deploy/                            # Dockerfile 与 Compose 部署配置
-├── docs/                              # 项目架构图
+├── docs/                              # 项目架构图与 Postman 测试集合
 ├── pom.xml                            # Maven 依赖、构建与覆盖率检查配置
 └── AI_USAGE.md                        # AI 使用说明
 ```
@@ -169,6 +169,12 @@ sudo docker compose stop
 
 - Swagger UI：`http://<Linux服务器IP>:8080/swagger-ui.html`
 接口路径、请求参数和响应说明见 Swagger 自动生成的文档。
+
+### Postman 测试集合
+
+1. 下载 [IOT.postman_collection.json](docs/postman/IOT.postman_collection.json)，在 Postman 中选择 **Import** 导入。
+2. 将请求地址换成自己的后端部署地址。在部署主机上测试时可用 `http://localhost:8080`。
+3. 空库先通过注册请求创建测试账号，再用登录请求获取 JWT，填入需要认证的请求所引用的 Token 变量。
 
 ## 6. 测试与覆盖率
 
