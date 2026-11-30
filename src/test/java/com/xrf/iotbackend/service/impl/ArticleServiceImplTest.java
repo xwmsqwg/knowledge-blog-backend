@@ -47,17 +47,16 @@ public class ArticleServiceImplTest {
     // 测试分类不存在时无法创建文章
     @Test
     void createArticle_categoryNotFound_throwsBusinessException(){
-        User user = new User();
-        user.setId(9);
-
         ArticleCreateRequest articleCreateRequest = new ArticleCreateRequest();
         articleCreateRequest.setCategoryId(10);
 
-        when(userRepository.selectById(9)).thenReturn(user);
+        when(userRepository.selectById(9)).thenReturn(new User());
         when(categoryRepository.selectById(10)).thenReturn(null);
-        BusinessException exception = assertThrows(BusinessException.class,()->articleService.createArticle(articleCreateRequest , 9));
-        assertEquals(ErrorCode.NOT_FOUND , exception.getErrorCode());
-        verify(articleRepository,never()).insert(any(Article.class));
+
+        BusinessException exception = assertThrows(BusinessException.class, () -> articleService.createArticle(articleCreateRequest, 9));
+
+        assertEquals(ErrorCode.NOT_FOUND, exception.getErrorCode());
+        verify(articleRepository, never()).insert(any(Article.class));
     }
 
     // 测试分页查询文章并返回每篇文章的标签

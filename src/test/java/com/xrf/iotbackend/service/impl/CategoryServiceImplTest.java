@@ -2,7 +2,6 @@ package com.xrf.iotbackend.service.impl;
 
 import com.xrf.iotbackend.common.api.ErrorCode;
 import com.xrf.iotbackend.exception.BusinessException;
-import com.xrf.iotbackend.model.dto.CategoryCreateRequest;
 import com.xrf.iotbackend.model.entity.Category;
 import com.xrf.iotbackend.model.vo.CategoryVO;
 import com.xrf.iotbackend.repository.ArticleRepository;
@@ -16,9 +15,7 @@ import org.springframework.dao.DuplicateKeyException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CategoryServiceImplTest {
@@ -55,7 +52,7 @@ class CategoryServiceImplTest {
         assertEquals(0, result.getArticleCount());
         assertNotNull(result.getCreateTime());
 
-        verify(categoryRepository).insert(any(Category.class));
+        verify(categoryRepository , times(1)).insert(any(Category.class));
     }
 
     // 分类创建时出现唯一键冲突
@@ -68,17 +65,13 @@ class CategoryServiceImplTest {
 
         assertEquals(ErrorCode.CONFLICT , exception.getErrorCode());
 
-        verify(categoryRepository).insert(any(Category.class));
+        verify(categoryRepository , times(1)).insert(any(Category.class));
     }
 
     // 分类下存在文章时不能被删除
     @Test
     void deleteCategory_categoryHaveArticle_throwCONFLICT() {
-        Category category = new Category();
-        category.setId(3);
-        category.setCreatorId(7);
-
-        when(categoryRepository.selectById(3)).thenReturn(category);
+        when(categoryRepository.selectById(3)).thenReturn(new Category());
         when(articleRepository.countAllByCategoryId(3)).thenReturn(1L);
 
         BusinessException exception = assertThrows(BusinessException.class, () -> categoryService.deleteCategory(3, 7));

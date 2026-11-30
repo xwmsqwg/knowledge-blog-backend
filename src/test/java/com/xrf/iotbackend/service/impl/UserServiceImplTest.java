@@ -63,6 +63,8 @@ class UserServiceImplTest {
         BusinessException exception = assertThrows(BusinessException.class, () -> userService.getCurrUser(7));
 
         assertEquals(ErrorCode.UNAUTHORIZED, exception.getErrorCode());
+
+        verify(userRepository , times(1)).selectById(7);
     }
 
     // 测试注册成功
@@ -83,6 +85,7 @@ class UserServiceImplTest {
         assertEquals("test@163.com" , result.getEmail());
         assertNotNull(result.getCreateTime());
 
+        // 确认 Service 把编码器返回的哈希写进了待保存对象
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).insert(captor.capture());
 
