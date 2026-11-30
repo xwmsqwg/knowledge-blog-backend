@@ -1,9 +1,12 @@
+# Docker Compose 通过 SPRING_CONFIG_LOCATION 加载这份模板。
 spring:
   application:
     name: IOTBackend
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
+    # 本地开发使用 localhost，Compose 用 SPRING_DATASOURCE_URL 指向 MySQL 容器。
     url: jdbc:mysql://localhost:3306/knowledge_blog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    # 数据库账号和密码从运行环境注入。
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     hikari:
@@ -13,6 +16,7 @@ mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
   type-aliases-package: com.xrf.iotbackend.model.entity
   configuration:
+    # 自动映射
     map-underscore-to-camel-case: true
   global-config:
     db-config:
@@ -34,6 +38,7 @@ logging:
     root: INFO
     com.xrf.iotbackend: INFO
   logback:
+    # 按天滚动，同一天超过大小限制后用序号区分归档文件。
     rollingpolicy:
       file-name-pattern: logs/archive/iotbackend.%d{yyyy-MM-dd}.%i.log.gz
       max-file-size: 10MB
