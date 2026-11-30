@@ -68,6 +68,9 @@ public class CommentServiceImpl implements CommentService {
             );
         }
         Article article = articleRepository.selectById(comment.getArticleId());
+        if (article == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "该评论所属的文章不存在");
+        }
         if(!comment.getAuthorId().equals(currentAuthor) && !article.getAuthorId().equals(currentAuthor)){
             throw new BusinessException(
                     ErrorCode.FORBIDDEN,
